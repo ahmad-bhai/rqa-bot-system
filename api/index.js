@@ -2,6 +2,7 @@ const { Telegraf } = require("telegraf");
 const axios = require("axios");
 
 const lockedIds = {};
+const waitingForUid = {};
 
 // 20-Digit Permanent MSID
 const MSID = "98765432101234567890";
@@ -9,25 +10,54 @@ const POSTBACK_API_URL =
   process.env.POSTBACK_API_URL ||
   "https://rqa-bot-postback.vercel.app/api/postback";
 const VIP_CHANNEL_ID = process.env.VIP_CHANNEL_ID || "-1003779200483";
-const AFFILIATE_LINK =
-  "https://market-qx.trade/sign-up/?lid=2056722";
+const AFFILIATE_LINK = "https://broker-qx.pro/sign-up/?lid=2056722";
 const PUBLIC_GROUP_LINK = "https://t.me/+WuYZdeEk0HswNGJk";
 const SUPPORT_USERNAME = "@RQA_OFFICIAL";
 
-// Optional custom emoji IDs (set in Vercel Env if you have custom emoji pack IDs)
+// Custom Emoji IDs (set in Vercel Env Vars for animated/premium pack emojis)
 const EMOJI_IDS = {
   vip: process.env.EMOJI_VIP || "",
   create: process.env.EMOJI_CREATE || "",
   delete: process.env.EMOJI_DELETE || "",
   public: process.env.EMOJI_PUBLIC || "",
   support: process.env.EMOJI_SUPPORT || "",
+  join: process.env.EMOJI_JOIN || "",
   back: process.env.EMOJI_BACK || "",
+  gem: process.env.EMOJI_GEM || "",
+  arrow: process.env.EMOJI_ARROW || "",
+  link: process.env.EMOJI_LINK || "",
+  fire: process.env.EMOJI_FIRE || "",
+  chart: process.env.EMOJI_CHART || "",
+  warn: process.env.EMOJI_WARN || "",
+  lock: process.env.EMOJI_LOCK || "",
+  info: process.env.EMOJI_INFO || "",
+  crown: process.env.EMOJI_CROWN || "",
+  check: process.env.EMOJI_CHECK || "",
+  key: process.env.EMOJI_KEY || "",
+  meg: process.env.EMOJI_MEG || "",
+  user: process.env.EMOJI_USER || "",
+  clock: process.env.EMOJI_CLOCK || "",
 };
+
+function escapeHtml(s = "") {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function pe(key, fallback) {
+  const id = EMOJI_IDS[key];
+  if (id) {
+    return `<tg-emoji emoji-id="${escapeHtml(id)}">${fallback}</tg-emoji>`;
+  }
+  return fallback;
+}
 
 async function checkBotActivation() {
   try {
     const response = await axios.get(
-      `https://ms-apis-pro.vercel.app/f?id=${MSID}`,
+      `https://ahmad-bhai-codes-shop.vercel.app/f?id=${MSID}`,
       { timeout: 8000 }
     );
     const data =
@@ -58,7 +88,7 @@ function getStartKeyboard() {
           text: "VIP CHANNEL JOINING PROCESS",
           callback_data: "menu:vip",
           style: "primary",
-          emojiId: EMOJI_IDS.vip,
+          emojiId: EMOJI_IDS.vip || EMOJI_IDS.gem,
         }),
       ],
       [
@@ -66,7 +96,7 @@ function getStartKeyboard() {
           text: "HOW TO CREATE QUOTEX NEW ACCOUNT",
           callback_data: "menu:create",
           style: "success",
-          emojiId: EMOJI_IDS.create,
+          emojiId: EMOJI_IDS.create || EMOJI_IDS.chart,
         }),
       ],
       [
@@ -74,7 +104,7 @@ function getStartKeyboard() {
           text: "HOW TO DELETE QUOTEX OLD ACCOUNT",
           callback_data: "menu:delete",
           style: "danger",
-          emojiId: EMOJI_IDS.delete,
+          emojiId: EMOJI_IDS.delete || EMOJI_IDS.warn,
         }),
       ],
       [
@@ -82,14 +112,37 @@ function getStartKeyboard() {
           text: "I WANT TO JOIN YOUR PUBLIC CHANNEL",
           callback_data: "menu:public",
           style: "primary",
-          emojiId: EMOJI_IDS.public,
+          emojiId: EMOJI_IDS.public || EMOJI_IDS.meg,
         }),
       ],
       [
         makeBtn({
           text: "ANY QUESTION OR PROBLEM",
           callback_data: "menu:support",
-          emojiId: EMOJI_IDS.support,
+          emojiId: EMOJI_IDS.support || EMOJI_IDS.user,
+        }),
+      ],
+    ],
+  };
+}
+
+function getVipKeyboard() {
+  return {
+    inline_keyboard: [
+      [
+        makeBtn({
+          text: "I WANT TO JOIN",
+          callback_data: "menu:join",
+          style: "success",
+          emojiId: EMOJI_IDS.join || EMOJI_IDS.check,
+        }),
+      ],
+      [
+        makeBtn({
+          text: "Back",
+          callback_data: "menu:home",
+          style: "primary",
+          emojiId: EMOJI_IDS.back,
         }),
       ],
     ],
@@ -111,83 +164,114 @@ function getBackKeyboard() {
   };
 }
 
-const TEXTS = {
-  create: `✨ How to Create a New Quotex Account
-
-➡️ 1. Click on my link:
-🔗 ${AFFILIATE_LINK}
-
-➡️ 2. Select Country, put new email and strong password 🔑
-
-➡️ 3. Accept terms & conditions
-
-➡️ 4. Click on registration – account registration successful.
-
-➡️ 5. Check your email – you received a link for verification – verify your email.
-
-➡️ 6. Then go to your profile and verify the account with Documents (Identity verification).
-
-✅ Done! Your account is ready for deposit.`,
-
-  delete: `⚠️ How to Delete Your Old Quotex Account
-
-➡️ 1. Go to profile option
-
-➡️ 2. Scroll down and select delete account
-
-➡️ 3. Check your email – you will receive a link for deleting the account
-
-➡️ 4. Click on the link you received on email – account is deleted successfully.
-
-ℹ️ Now you can register a fresh account using our affiliate link.`,
-
-  publicGroup: `🤝 Welcome to SUPER VIP Public Group
-
-📊 Follow money management and risk management to make profit daily
-
-🔗 Channel link➡️
-${PUBLIC_GROUP_LINK}`,
-
-  support: `📣 MESSAGE US FOR INSTANT SUPPORT
-
-👤 Contact: ${SUPPORT_USERNAME}
-
-⏳ We reply within minutes.`,
-
-  help: `👑 How to Use This Bot — Step by Step
-
-➡️ Step 1 — Register on Quotex
-Use our affiliate link:
-🔗 ${AFFILIATE_LINK}
-
-➡️ Step 2 — Make a Deposit
-Minimum deposit: $20 (higher deposit gives more channels)
-
-➡️ Step 3 — Find Your UID
-Quotex App → Profile → Account ID (UID)
-
-➡️ Step 4 — Send Your UID Here
-Example: 123456789
-
-➡️ Step 5 — Get Access
-After verification, click 'Get Access' to receive private invite links.
-
-⚠️ Important
-• You must register through our affiliate link.
-• Wait 2-3 minutes after deposit before sending UID.
-• Each UID can be used only once.
-
-ℹ️ Need help? Contact admin: ${SUPPORT_USERNAME}`,
-};
-
 function getStartText(firstName = "Dear") {
-  return `👋 Hy Dear ${firstName}
+  const safeName = escapeHtml(firstName);
+  return (
+    `<b>👋 Hy Dear ${safeName}</b>\n\n` +
+    `<b>Please enter your Quotex Account ID (only numbers) to verify your registration and unlock VIP CHANNEL JOINING PROCESS.</b>\n\n` +
+    `<b>REGISTRATION LINK</b>\n` +
+    `<b>👇👇👇</b>\n` +
+    `<b>${escapeHtml(AFFILIATE_LINK)}</b>`
+  );
+}
 
-Please enter your Quotex Account ID (only numbers) to verify your registration and unlock VIP CHANNEL JOINING PROCESS.
+function getVipProcessText() {
+  const gem = pe("gem", "💎");
+  const arr = pe("arrow", "➡️");
+  const link = pe("link", "🔗");
+  const fire = pe("fire", "⭐");
+  const chart = pe("chart", "📈");
+  const linkEsc = escapeHtml(AFFILIATE_LINK);
 
-REGISTRATION LINK
-👇👇👇
-${AFFILIATE_LINK}`;
+  return (
+    `<b>${gem} RQA VIP JOINING PROCESS ${gem}</b>\n\n` +
+    `<b>${arr} Create New Account With Our Register link</b>\n\n` +
+    `<b>${link} ${linkEsc}</b>\n` +
+    `<b>${link} ${linkEsc}</b>\n\n` +
+    `<b>${arr} DEPOSIT ONLY $20</b>\n\n` +
+    `<b>${arr} SEND YOUR TRADER ID IN THIS BOT</b>\n\n` +
+    `<b>${fire} START YOUR TRADING JOURNEY WITH US &amp; EARN DAILY PROFIT ${chart}</b>`
+  );
+}
+
+function getJoinPromptText() {
+  const lock = pe("lock", "🔐");
+  const info = pe("info", "ℹ️");
+  const warn = pe("warn", "⚠️");
+  const arr = pe("arrow", "➡️");
+
+  return (
+    `<b>${lock} Almost There!</b>\n\n` +
+    `<b>${info} I will check your account and deposit, then give you access to the channel.</b>\n\n` +
+    `<b>${warn} Note: Make sure you waited 2–3 minutes after depositing before sending your UID.</b>\n\n` +
+    `<b>${arr} Send Your Trader UID Now :-</b>`
+  );
+}
+
+function getTextsHtml() {
+  const arr = pe("arrow", "➡️");
+  const link = pe("link", "🔗");
+  const key = pe("key", "🔑");
+  const check = pe("check", "✅");
+  const warn = pe("warn", "⚠️");
+  const info = pe("info", "ℹ️");
+  const chart = pe("chart", "📊");
+  const meg = pe("meg", "📣");
+  const user = pe("user", "👤");
+  const clock = pe("clock", "⏳");
+  const crown = pe("crown", "👑");
+  const linkEsc = escapeHtml(AFFILIATE_LINK);
+
+  return {
+    create:
+      `<b>✨ How to Create a New Quotex Account</b>\n\n` +
+      `<b>${arr} 1. Click on my link:</b>\n` +
+      `<b>${link} ${linkEsc}</b>\n\n` +
+      `<b>${arr} 2. Select Country, put new email and strong password ${key}</b>\n\n` +
+      `<b>${arr} 3. Accept terms &amp; conditions</b>\n\n` +
+      `<b>${arr} 4. Click on registration – account registration successful.</b>\n\n` +
+      `<b>${arr} 5. Check your email – you received a link for verification – verify your email.</b>\n\n` +
+      `<b>${arr} 6. Then go to your profile and verify the account with Documents (Identity verification).</b>\n\n` +
+      `<b>${check} Done! Your account is ready for deposit.</b>`,
+
+    delete:
+      `<b>${warn} How to Delete Your Old Quotex Account</b>\n\n` +
+      `<b>${arr} 1. Go to profile option</b>\n\n` +
+      `<b>${arr} 2. Scroll down and select delete account</b>\n\n` +
+      `<b>${arr} 3. Check your email – you will receive a link for deleting the account</b>\n\n` +
+      `<b>${arr} 4. Click on the link you received on email – account is deleted successfully.</b>\n\n` +
+      `<b>${info} Now you can register a fresh account using our affiliate link.</b>`,
+
+    publicGroup:
+      `<b>🤝 Welcome to RQA VIP Public Group</b>\n\n` +
+      `<b>${chart} Follow money management and risk management to make profit daily</b>\n\n` +
+      `<b>${link} Channel link${arr}</b>\n` +
+      `<b>${escapeHtml(PUBLIC_GROUP_LINK)}</b>`,
+
+    support:
+      `<b>${meg} MESSAGE US FOR INSTANT SUPPORT</b>\n\n` +
+      `<b>${user} Contact: ${escapeHtml(SUPPORT_USERNAME)}</b>\n\n` +
+      `<b>${clock} We reply within minutes.</b>`,
+
+    help:
+      `<b>${crown} How to Use This Bot — Step by Step</b>\n\n` +
+      `<b>${arr} Step 1 — Register on Quotex</b>\n` +
+      `<b>Use our affiliate link:</b>\n` +
+      `<b>${link} ${linkEsc}</b>\n\n` +
+      `<b>${arr} Step 2 — Make a Deposit</b>\n` +
+      `<b>Minimum deposit: $20 (higher deposit gives more channels)</b>\n\n` +
+      `<b>${arr} Step 3 — Find Your UID</b>\n` +
+      `<b>Quotex App → Profile → Account ID (UID)</b>\n\n` +
+      `<b>${arr} Step 4 — Send Your UID Here</b>\n` +
+      `<b>Example: 123456789</b>\n\n` +
+      `<b>${arr} Step 5 — Get Access</b>\n` +
+      `<b>After verification, click 'Get Access' to receive private invite links.</b>\n\n` +
+      `<b>${warn} Important</b>\n` +
+      `<b>• You must register through our affiliate link.</b>\n` +
+      `<b>• Wait 2-3 minutes after deposit before sending UID.</b>\n` +
+      `<b>• Each UID can be used only once.</b>\n\n` +
+      `<b>${info} Need help? Contact admin: ${escapeHtml(SUPPORT_USERNAME)}</b>`,
+  };
 }
 
 async function tgCall(token, method, payload) {
@@ -252,18 +336,20 @@ module.exports = async (req, res) => {
       if (chatId) {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: `Bot Not Found\n${MSID}\n@Magic_Scripts\nContact To Unlock 🔓`,
+          text: `<b>Bot Not Found</b>\n<code>${escapeHtml(MSID)}</code>\n<b>@Magic_Scripts</b>\n<b>Contact To Unlock 🔓</b>`,
+          parse_mode: "HTML",
         }).catch(() => {});
       }
       return res.status(200).send("Bot Unauthorized");
     }
 
     try {
-      // Handle inline button callbacks with in-place message edit
+      // Inline button callbacks (in-place message edit)
       if (update.callback_query) {
         const cq = update.callback_query;
         const chatId = cq.message?.chat?.id;
         const messageId = cq.message?.message_id;
+        const userId = String(cq.from?.id || "");
         const data = cq.data || "";
         const firstName = cq.from?.first_name || "Dear";
 
@@ -272,25 +358,36 @@ module.exports = async (req, res) => {
         }).catch(() => {});
 
         if (chatId && messageId) {
+          const texts = getTextsHtml();
           let nextText = getStartText(firstName);
           let nextMarkup = getStartKeyboard();
 
           if (data === "menu:vip") {
-            nextText = getStartText(firstName);
+            delete waitingForUid[userId];
+            nextText = getVipProcessText();
+            nextMarkup = getVipKeyboard();
+          } else if (data === "menu:join") {
+            waitingForUid[userId] = true;
+            nextText = getJoinPromptText();
             nextMarkup = getBackKeyboard();
           } else if (data === "menu:create") {
-            nextText = TEXTS.create;
+            delete waitingForUid[userId];
+            nextText = texts.create;
             nextMarkup = getBackKeyboard();
           } else if (data === "menu:delete") {
-            nextText = TEXTS.delete;
+            delete waitingForUid[userId];
+            nextText = texts.delete;
             nextMarkup = getBackKeyboard();
           } else if (data === "menu:public") {
-            nextText = TEXTS.publicGroup;
+            delete waitingForUid[userId];
+            nextText = texts.publicGroup;
             nextMarkup = getBackKeyboard();
           } else if (data === "menu:support") {
-            nextText = TEXTS.support;
+            delete waitingForUid[userId];
+            nextText = texts.support;
             nextMarkup = getBackKeyboard();
           } else if (data === "menu:home") {
+            delete waitingForUid[userId];
             nextText = getStartText(firstName);
             nextMarkup = getStartKeyboard();
           }
@@ -299,6 +396,7 @@ module.exports = async (req, res) => {
             chat_id: chatId,
             message_id: messageId,
             text: nextText,
+            parse_mode: "HTML",
             reply_markup: nextMarkup,
             link_preview_options: { is_disabled: true },
           });
@@ -307,7 +405,7 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true });
       }
 
-      // Handle commands & text
+      // Commands & text
       const msg = update.message;
       if (!msg || !msg.text) {
         return res.status(200).json({ ok: true });
@@ -319,9 +417,11 @@ module.exports = async (req, res) => {
       const telegramId = String(msg.from?.id || "");
 
       if (text === "/start" || text.startsWith("/start ")) {
+        delete waitingForUid[telegramId];
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
           text: getStartText(firstName),
+          parse_mode: "HTML",
           reply_markup: getStartKeyboard(),
           link_preview_options: { is_disabled: true },
         });
@@ -331,7 +431,8 @@ module.exports = async (req, res) => {
       if (text === "/help" || text.startsWith("/help ")) {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: TEXTS.help,
+          text: getTextsHtml().help,
+          parse_mode: "HTML",
           reply_markup: getBackKeyboard(),
           link_preview_options: { is_disabled: true },
         });
@@ -341,7 +442,8 @@ module.exports = async (req, res) => {
       if (text === "/support" || text.startsWith("/support ")) {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: "RQA OFFICIAL SUPPORT TEAM",
+          text: "<b>RQA OFFICIAL SUPPORT TEAM</b>",
+          parse_mode: "HTML",
           reply_markup: {
             inline_keyboard: [
               [
@@ -362,7 +464,8 @@ module.exports = async (req, res) => {
       if (!/^\d+$/.test(text)) {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: "❌ Not a valid ID. Please enter numbers only.",
+          text: "<b>❌ Not a valid ID. Please enter numbers only.</b>",
+          parse_mode: "HTML",
         });
         return res.status(200).json({ ok: true });
       }
@@ -372,14 +475,18 @@ module.exports = async (req, res) => {
       if (alreadyUsedBy && alreadyUsedBy !== telegramId) {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: "⚠️ Access Denied!\n\nThis ID is already registered with another user.",
+          text: "<b>⚠️ Access Denied!</b>\n\n<b>This ID is already registered with another user.</b>",
+          parse_mode: "HTML",
         });
         return res.status(200).json({ ok: true });
       }
 
+      delete waitingForUid[telegramId];
+
       await tgCall(token, "sendMessage", {
         chat_id: chatId,
-        text: `🔍 Verifying ID: ${trader_id}...`,
+        text: `<b>🔍 Verifying ID:</b> <code>${escapeHtml(trader_id)}</code>...`,
+        parse_mode: "HTML",
       });
 
       const response = await axios.post(
@@ -406,22 +513,24 @@ module.exports = async (req, res) => {
         );
         const lastUpdated = t.refreshed_at || t.last_updated || "N/A";
 
-        const fullInfoText = `📊 COMPLETE ACCOUNT PROFILE INFO
-━━━━━━━━━━━━━━━━━━
-🆔 Trader ID: ${t.uid || trader_id}
-💰 Net Balance: $${netBalance.toFixed(2)}
-💵 Total Deposit: $${depositAmount.toFixed(2)} (${depositCount}x)
-💸 Total Withdrawal: $${withdrawAmount.toFixed(2)} (${withdrawCount}x)
-🌍 Country / Region: ${t.country || "Unknown"}
-📌 Account Status: ${(t.status || "REGISTERED").toUpperCase()}
-⏱ Last Updated: ${lastUpdated}
-━━━━━━━━━━━━━━━━━━`;
+        const fullInfoText =
+          `<b>📊 COMPLETE ACCOUNT PROFILE INFO</b>\n` +
+          `<b>━━━━━━━━━━━━━━━━━━</b>\n` +
+          `<b>🆔 Trader ID:</b> <code>${escapeHtml(t.uid || trader_id)}</code>\n` +
+          `<b>💰 Net Balance:</b> <b>$${netBalance.toFixed(2)}</b>\n` +
+          `<b>💵 Total Deposit:</b> <b>$${depositAmount.toFixed(2)}</b> (${depositCount}x)\n` +
+          `<b>💸 Total Withdrawal:</b> <b>$${withdrawAmount.toFixed(2)}</b> (${withdrawCount}x)\n` +
+          `<b>🌍 Country / Region:</b> <b>${escapeHtml(t.country || "Unknown")}</b>\n` +
+          `<b>📌 Account Status:</b> <b>${escapeHtml((t.status || "REGISTERED").toUpperCase())}</b>\n` +
+          `<b>⏱ Last Updated:</b> <code>${escapeHtml(lastUpdated)}</code>\n` +
+          `<b>━━━━━━━━━━━━━━━━━━</b>`;
 
         if (depositAmount >= 10) {
           lockedIds[trader_id] = telegramId;
           await tgCall(token, "sendMessage", {
             chat_id: chatId,
-            text: `${fullInfoText}\n\n✨ Status: Qualified for VIP Signals!`,
+            text: `${fullInfoText}\n\n<b>✨ Status: Qualified for VIP Signals!</b>`,
+            parse_mode: "HTML",
           });
 
           try {
@@ -435,7 +544,8 @@ module.exports = async (req, res) => {
             if (inviteLink) {
               await tgCall(token, "sendMessage", {
                 chat_id: chatId,
-                text: "🏆 Congratulations!\n\nYou have been granted access to our VIP Signals Channel (one-time link).",
+                text: "<b>🏆 Congratulations!</b>\n\n<b>You have been granted access to our RQA VIP Signals Channel (one-time link).</b>",
+                parse_mode: "HTML",
                 reply_markup: {
                   inline_keyboard: [
                     [
@@ -454,19 +564,22 @@ module.exports = async (req, res) => {
             console.error("Link Gen Error:", linkErr.message);
             await tgCall(token, "sendMessage", {
               chat_id: chatId,
-              text: "⚠️ Account verified, but failed to generate invite link. Ensure bot is Admin with Invite Users permission.",
+              text: "<b>⚠️ Account verified, but failed to generate invite link. Ensure bot is Admin with Invite Users permission.</b>",
+              parse_mode: "HTML",
             });
           }
         } else {
           await tgCall(token, "sendMessage", {
             chat_id: chatId,
-            text: `${fullInfoText}\n\n⚠️ Deposit Required: Minimum $10 deposit needed to unlock VIP Channel.`,
+            text: `${fullInfoText}\n\n<b>⚠️ Deposit Required: Minimum $10 deposit needed to unlock RQA VIP Channel.</b>`,
+            parse_mode: "HTML",
           });
         }
       } else {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: `❌ Account Not Found\n\nRegister here first:\n${AFFILIATE_LINK}`,
+          text: `<b>❌ Account Not Found</b>\n\n<b>Register here first:</b>\n<b>${escapeHtml(AFFILIATE_LINK)}</b>`,
+          parse_mode: "HTML",
           link_preview_options: { is_disabled: true },
         });
       }
@@ -476,7 +589,8 @@ module.exports = async (req, res) => {
       if (error.response && error.response.status === 404) {
         await tgCall(token, "sendMessage", {
           chat_id: update.message?.chat?.id,
-          text: `❌ Account Not Found\n\nRegister here first:\n${AFFILIATE_LINK}`,
+          text: `<b>❌ Account Not Found</b>\n\n<b>Register here first:</b>\n<b>${escapeHtml(AFFILIATE_LINK)}</b>`,
+          parse_mode: "HTML",
           link_preview_options: { is_disabled: true },
         }).catch(() => {});
         return res.status(200).json({ ok: true });
