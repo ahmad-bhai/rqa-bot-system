@@ -289,6 +289,13 @@ const parseAmount = (val) => {
   return Number.isNaN(parsed) ? 0 : parsed;
 };
 
+function formatLastUpdated(raw) {
+  if (!raw) return "N/A";
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return String(raw);
+  return d.toLocaleString("en-US", { timeZone: "Asia/Karachi" });
+}
+
 module.exports = async (req, res) => {
   const { token } = req.query;
 
@@ -511,7 +518,23 @@ module.exports = async (req, res) => {
         const netBalance = Number(
           t.net_balance ?? depositAmount - withdrawAmount
         );
-        const lastUpdated = t.refreshed_at || t.last_updated || "N/A";
+        const statusUpper = String(t.status || "REGISTERED").toUpperCase();
+        const isReg =
+          t.is_registered || statusUpper === "REG" || statusUpper === "DEP"
+            ? "✅ Verified"
+            : "⚠️ Pending";
+        const isEmailConf =
+          t.is_email_confirmed || statusUpper === "CONF"
+            ? "✅ Confirmed"
+            : "❌ Unconfirmed";
+        const isFTD =
+          t.is_ftd || depositAmount > 0 ? "✅ Yes" : "❌ No";
+
+        const linkId = t.link_id || "N/A";
+        const clickId = t.click_id || "N/A";
+        const eventId = t.last_event_id || t.event_id || "N/A";
+        const siteId = t.site_id || "N/A";
+        const lastUpdated = formatLastUpdated(t.refreshed_at || t.last_updated);
 
         const fullInfoText =
           `<b>📊 COMPLETE ACCOUNT PROFILE INFO</b>\n` +
@@ -521,7 +544,16 @@ module.exports = async (req, res) => {
           `<b>💵 Total Deposit:</b> <b>$${depositAmount.toFixed(2)}</b> (${depositCount}x)\n` +
           `<b>💸 Total Withdrawal:</b> <b>$${withdrawAmount.toFixed(2)}</b> (${withdrawCount}x)\n` +
           `<b>🌍 Country / Region:</b> <b>${escapeHtml(t.country || "Unknown")}</b>\n` +
-          `<b>📌 Account Status:</b> <b>${escapeHtml((t.status || "REGISTERED").toUpperCase())}</b>\n` +
+          `<b>📌 Account Status:</b> <b>${escapeHtml(statusUpper)}</b>\n\n` +
+          `<b>📋 VERIFICATION STATUS</b>\n` +
+          `<b>• Registration:</b> ${isReg}\n` +
+          `<b>• Email Status:</b> ${isEmailConf}\n` +
+          `<b>• First Deposit (FTD):</b> ${isFTD}\n\n` +
+          `<b>🔗 TRACKING DATA</b>\n` +
+          `<b>• Link ID (LID):</b> <code>${escapeHtml(linkId)}</code>\n` +
+          `<b>• Click ID (CID):</b> <code>${escapeHtml(clickId)}</code>\n` +
+          `<b>• Event ID (EID):</b> <code>${escapeHtml(eventId)}</code>\n` +
+          `<b>• Site ID (SID):</b> <code>${escapeHtml(siteId)}</code>\n` +
           `<b>⏱ Last Updated:</b> <code>${escapeHtml(lastUpdated)}</code>\n` +
           `<b>━━━━━━━━━━━━━━━━━━</b>`;
 
