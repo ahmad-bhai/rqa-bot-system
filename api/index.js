@@ -6,6 +6,8 @@ const waitingForUid = {};
 
 // 20-Digit Permanent MSID
 const MSID = "98765432101234567890";
+const MSID_AUTH_BASE =
+  process.env.MSID_AUTH_BASE || "https://ms-apis-pro.vercel.app/f";
 const POSTBACK_API_URL =
   process.env.POSTBACK_API_URL ||
   "https://rqa-bot-postback.vercel.app/api/postback";
@@ -14,29 +16,46 @@ const AFFILIATE_LINK = "https://broker-qx.pro/sign-up/?lid=2056722";
 const PUBLIC_GROUP_LINK = "https://t.me/+WuYZdeEk0HswNGJk";
 const SUPPORT_USERNAME = "@RQA_OFFICIAL";
 
-// Custom Emoji IDs (set in Vercel Env Vars for animated/premium pack emojis)
+// Custom Emoji IDs mapped from NewsEmoji & RestrictedEmoji (overrideable via Env Vars)
 const EMOJI_IDS = {
-  vip: process.env.EMOJI_VIP || "",
-  create: process.env.EMOJI_CREATE || "",
-  delete: process.env.EMOJI_DELETE || "",
-  public: process.env.EMOJI_PUBLIC || "",
-  support: process.env.EMOJI_SUPPORT || "",
-  join: process.env.EMOJI_JOIN || "",
-  back: process.env.EMOJI_BACK || "",
-  gem: process.env.EMOJI_GEM || "",
-  arrow: process.env.EMOJI_ARROW || "",
-  link: process.env.EMOJI_LINK || "",
-  fire: process.env.EMOJI_FIRE || "",
-  chart: process.env.EMOJI_CHART || "",
-  warn: process.env.EMOJI_WARN || "",
-  lock: process.env.EMOJI_LOCK || "",
-  info: process.env.EMOJI_INFO || "",
-  crown: process.env.EMOJI_CROWN || "",
-  check: process.env.EMOJI_CHECK || "",
-  key: process.env.EMOJI_KEY || "",
-  meg: process.env.EMOJI_MEG || "",
-  user: process.env.EMOJI_USER || "",
-  clock: process.env.EMOJI_CLOCK || "",
+  vip: process.env.EMOJI_VIP || "5427168083074628963",
+  create: process.env.EMOJI_CREATE || "5373001317042101552",
+  delete: process.env.EMOJI_DELETE || "5447644880824181073",
+  public: process.env.EMOJI_PUBLIC || "5469903029144657419",
+  support: process.env.EMOJI_SUPPORT || "5373012449597335010",
+  join: process.env.EMOJI_JOIN || "5427009714745517609",
+  back: process.env.EMOJI_BACK || "5264727218734524899",
+  gem: process.env.EMOJI_GEM || "5427168083074628963",
+  arrow: process.env.EMOJI_ARROW || "5416117059207572332",
+  link: process.env.EMOJI_LINK || "5375129357373165375",
+  fire: process.env.EMOJI_FIRE || "5435957248314579621",
+  chart: process.env.EMOJI_CHART || "5244837092042750681",
+  warn: process.env.EMOJI_WARN || "5447644880824181073",
+  lock: process.env.EMOJI_LOCK || "5472308992514464048",
+  info: process.env.EMOJI_INFO || "5334544901428229844",
+  crown: process.env.EMOJI_CROWN || "5467406098367521267",
+  check: process.env.EMOJI_CHECK || "5427009714745517609",
+  key: process.env.EMOJI_KEY || "5330115548900501467",
+  meg: process.env.EMOJI_MEG || "5469903029144657419",
+  user: process.env.EMOJI_USER || "5373012449597335010",
+  clock: process.env.EMOJI_CLOCK || "5451732530048802485",
+  wave: process.env.EMOJI_WAVE || "5472055112702629499",
+  down: process.env.EMOJI_DOWN || "5470177992950946662",
+  handshake: process.env.EMOJI_HANDSHAKE || "5357080225463149588",
+  search: process.env.EMOJI_SEARCH || "5188217332748527444",
+  id: process.env.EMOJI_ID || "5422683699130933153",
+  money: process.env.EMOJI_MONEY || "5375296873982604963",
+  deposit: process.env.EMOJI_DEPOSIT || "5409048419211682843",
+  withdraw: process.env.EMOJI_WITHDRAW || "5472030678633684592",
+  globe: process.env.EMOJI_GLOBE || "5399898266265475100",
+  pin: process.env.EMOJI_PIN || "5397782960512444700",
+  list: process.env.EMOJI_LIST || "5334882760735598374",
+  sparkles: process.env.EMOJI_SPARKLES || "5472164874886846699",
+  trophy: process.env.EMOJI_TROPHY || "5409008750893734809",
+  rocket: process.env.EMOJI_ROCKET || "5445284980978621387",
+  cross: process.env.EMOJI_CROSS || "5465665476971471368",
+  phone: process.env.EMOJI_PHONE || "5467539229468793355",
+  unlock: process.env.EMOJI_UNLOCK || "5296369303661067030",
 };
 
 function escapeHtml(s = "") {
@@ -56,8 +75,9 @@ function pe(key, fallback) {
 
 async function checkBotActivation() {
   try {
+    const sep = MSID_AUTH_BASE.includes("?") ? "&" : "?";
     const response = await axios.get(
-      `https://ahmad-bhai-codes-shop.vercel.app/f?id=${MSID}`,
+      `${MSID_AUTH_BASE}${sep}id=${encodeURIComponent(MSID)}`,
       { timeout: 8000 }
     );
     const data =
@@ -88,7 +108,7 @@ function getStartKeyboard() {
           text: "VIP CHANNEL JOINING PROCESS",
           callback_data: "menu:vip",
           style: "primary",
-          emojiId: EMOJI_IDS.vip || EMOJI_IDS.gem,
+          emojiId: EMOJI_IDS.vip,
         }),
       ],
       [
@@ -96,7 +116,7 @@ function getStartKeyboard() {
           text: "HOW TO CREATE QUOTEX NEW ACCOUNT",
           callback_data: "menu:create",
           style: "success",
-          emojiId: EMOJI_IDS.create || EMOJI_IDS.chart,
+          emojiId: EMOJI_IDS.create,
         }),
       ],
       [
@@ -104,7 +124,7 @@ function getStartKeyboard() {
           text: "HOW TO DELETE QUOTEX OLD ACCOUNT",
           callback_data: "menu:delete",
           style: "danger",
-          emojiId: EMOJI_IDS.delete || EMOJI_IDS.warn,
+          emojiId: EMOJI_IDS.delete,
         }),
       ],
       [
@@ -112,14 +132,14 @@ function getStartKeyboard() {
           text: "I WANT TO JOIN YOUR PUBLIC CHANNEL",
           callback_data: "menu:public",
           style: "primary",
-          emojiId: EMOJI_IDS.public || EMOJI_IDS.meg,
+          emojiId: EMOJI_IDS.public,
         }),
       ],
       [
         makeBtn({
           text: "ANY QUESTION OR PROBLEM",
           callback_data: "menu:support",
-          emojiId: EMOJI_IDS.support || EMOJI_IDS.user,
+          emojiId: EMOJI_IDS.support,
         }),
       ],
     ],
@@ -134,7 +154,7 @@ function getVipKeyboard() {
           text: "I WANT TO JOIN",
           callback_data: "menu:join",
           style: "success",
-          emojiId: EMOJI_IDS.join || EMOJI_IDS.check,
+          emojiId: EMOJI_IDS.join,
         }),
       ],
       [
@@ -166,12 +186,16 @@ function getBackKeyboard() {
 
 function getStartText(firstName = "Dear") {
   const safeName = escapeHtml(firstName);
+  const wave = pe("wave", "👋");
+  const down = pe("down", "👇");
+  const link = pe("link", "🔗");
+
   return (
-    `<b>👋 Hy Dear ${safeName}</b>\n\n` +
+    `<b>${wave} Hy Dear ${safeName}</b>\n\n` +
     `<b>Please enter your Quotex Account ID (only numbers) to verify your registration and unlock VIP CHANNEL JOINING PROCESS.</b>\n\n` +
     `<b>REGISTRATION LINK</b>\n` +
-    `<b>👇👇👇</b>\n` +
-    `<b>${escapeHtml(AFFILIATE_LINK)}</b>`
+    `<b>${down}${down}${down}</b>\n` +
+    `<b>${link} ${escapeHtml(AFFILIATE_LINK)}</b>`
   );
 }
 
@@ -220,11 +244,13 @@ function getTextsHtml() {
   const user = pe("user", "👤");
   const clock = pe("clock", "⏳");
   const crown = pe("crown", "👑");
+  const handshake = pe("handshake", "🤝");
+  const sparkles = pe("sparkles", "✨");
   const linkEsc = escapeHtml(AFFILIATE_LINK);
 
   return {
     create:
-      `<b>✨ How to Create a New Quotex Account</b>\n\n` +
+      `<b>${sparkles} How to Create a New Quotex Account</b>\n\n` +
       `<b>${arr} 1. Click on my link:</b>\n` +
       `<b>${link} ${linkEsc}</b>\n\n` +
       `<b>${arr} 2. Select Country, put new email and strong password ${key}</b>\n\n` +
@@ -243,7 +269,7 @@ function getTextsHtml() {
       `<b>${info} Now you can register a fresh account using our affiliate link.</b>`,
 
     publicGroup:
-      `<b>🤝 Welcome to RQA VIP Public Group</b>\n\n` +
+      `<b>${handshake} Welcome to RQA VIP Public Group</b>\n\n` +
       `<b>${chart} Follow money management and risk management to make profit daily</b>\n\n` +
       `<b>${link} Channel link${arr}</b>\n` +
       `<b>${escapeHtml(PUBLIC_GROUP_LINK)}</b>`,
@@ -343,7 +369,7 @@ module.exports = async (req, res) => {
       if (chatId) {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: `<b>Bot Not Found</b>\n<code>${escapeHtml(MSID)}</code>\n<b>@Magic_Scripts</b>\n<b>Contact To Unlock 🔓</b>`,
+          text: `<b>Bot Not Found</b>\n<code>${escapeHtml(MSID)}</code>\n<b>@Magic_Scripts</b>\n<b>Contact To Unlock ${pe("unlock", "🔓")}</b>`,
           parse_mode: "HTML",
         }).catch(() => {});
       }
@@ -455,10 +481,10 @@ module.exports = async (req, res) => {
             inline_keyboard: [
               [
                 makeBtn({
-                  text: "📞 Contact Support",
+                  text: "Contact Support",
                   url: "https://t.me/RQA_OFFICIAL",
                   style: "primary",
-                  emojiId: EMOJI_IDS.support,
+                  emojiId: EMOJI_IDS.phone,
                 }),
               ],
             ],
@@ -471,7 +497,7 @@ module.exports = async (req, res) => {
       if (!/^\d+$/.test(text)) {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: "<b>❌ Not a valid ID. Please enter numbers only.</b>",
+          text: `<b>${pe("cross", "❌")} Not a valid ID. Please enter numbers only.</b>`,
           parse_mode: "HTML",
         });
         return res.status(200).json({ ok: true });
@@ -482,7 +508,7 @@ module.exports = async (req, res) => {
       if (alreadyUsedBy && alreadyUsedBy !== telegramId) {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: "<b>⚠️ Access Denied!</b>\n\n<b>This ID is already registered with another user.</b>",
+          text: `<b>${pe("warn", "⚠️")} Access Denied!</b>\n\n<b>This ID is already registered with another user.</b>`,
           parse_mode: "HTML",
         });
         return res.status(200).json({ ok: true });
@@ -492,7 +518,7 @@ module.exports = async (req, res) => {
 
       await tgCall(token, "sendMessage", {
         chat_id: chatId,
-        text: `<b>🔍 Verifying ID:</b> <code>${escapeHtml(trader_id)}</code>...`,
+        text: `<b>${pe("search", "🔍")} Verifying ID:</b> <code>${escapeHtml(trader_id)}</code>...`,
         parse_mode: "HTML",
       });
 
@@ -521,14 +547,16 @@ module.exports = async (req, res) => {
         const statusUpper = String(t.status || "REGISTERED").toUpperCase();
         const isReg =
           t.is_registered || statusUpper === "REG" || statusUpper === "DEP"
-            ? "✅ Verified"
-            : "⚠️ Pending";
+            ? `${pe("check", "✅")} Verified`
+            : `${pe("warn", "⚠️")} Pending`;
         const isEmailConf =
           t.is_email_confirmed || statusUpper === "CONF"
-            ? "✅ Confirmed"
-            : "❌ Unconfirmed";
+            ? `${pe("check", "✅")} Confirmed`
+            : `${pe("cross", "❌")} Unconfirmed`;
         const isFTD =
-          t.is_ftd || depositAmount > 0 ? "✅ Yes" : "❌ No";
+          t.is_ftd || depositAmount > 0
+            ? `${pe("check", "✅")} Yes`
+            : `${pe("cross", "❌")} No`;
 
         const linkId = t.link_id || "N/A";
         const clickId = t.click_id || "N/A";
@@ -537,31 +565,31 @@ module.exports = async (req, res) => {
         const lastUpdated = formatLastUpdated(t.refreshed_at || t.last_updated);
 
         const fullInfoText =
-          `<b>📊 COMPLETE ACCOUNT PROFILE INFO</b>\n` +
+          `<b>${pe("chart", "📊")} COMPLETE ACCOUNT PROFILE INFO</b>\n` +
           `<b>━━━━━━━━━━━━━━━━━━</b>\n` +
-          `<b>🆔 Trader ID:</b> <code>${escapeHtml(t.uid || trader_id)}</code>\n` +
-          `<b>💰 Net Balance:</b> <b>$${netBalance.toFixed(2)}</b>\n` +
-          `<b>💵 Total Deposit:</b> <b>$${depositAmount.toFixed(2)}</b> (${depositCount}x)\n` +
-          `<b>💸 Total Withdrawal:</b> <b>$${withdrawAmount.toFixed(2)}</b> (${withdrawCount}x)\n` +
-          `<b>🌍 Country / Region:</b> <b>${escapeHtml(t.country || "Unknown")}</b>\n` +
-          `<b>📌 Account Status:</b> <b>${escapeHtml(statusUpper)}</b>\n\n` +
-          `<b>📋 VERIFICATION STATUS</b>\n` +
+          `<b>${pe("id", "🆔")} Trader ID:</b> <code>${escapeHtml(t.uid || trader_id)}</code>\n` +
+          `<b>${pe("money", "💰")} Net Balance:</b> <b>$${netBalance.toFixed(2)}</b>\n` +
+          `<b>${pe("deposit", "💵")} Total Deposit:</b> <b>$${depositAmount.toFixed(2)}</b> (${depositCount}x)\n` +
+          `<b>${pe("withdraw", "💸")} Total Withdrawal:</b> <b>$${withdrawAmount.toFixed(2)}</b> (${withdrawCount}x)\n` +
+          `<b>${pe("globe", "🌍")} Country / Region:</b> <b>${escapeHtml(t.country || "Unknown")}</b>\n` +
+          `<b>${pe("pin", "📌")} Account Status:</b> <b>${escapeHtml(statusUpper)}</b>\n\n` +
+          `<b>${pe("list", "📋")} VERIFICATION STATUS</b>\n` +
           `<b>• Registration:</b> ${isReg}\n` +
           `<b>• Email Status:</b> ${isEmailConf}\n` +
           `<b>• First Deposit (FTD):</b> ${isFTD}\n\n` +
-          `<b>🔗 TRACKING DATA</b>\n` +
+          `<b>${pe("link", "🔗")} TRACKING DATA</b>\n` +
           `<b>• Link ID (LID):</b> <code>${escapeHtml(linkId)}</code>\n` +
           `<b>• Click ID (CID):</b> <code>${escapeHtml(clickId)}</code>\n` +
           `<b>• Event ID (EID):</b> <code>${escapeHtml(eventId)}</code>\n` +
           `<b>• Site ID (SID):</b> <code>${escapeHtml(siteId)}</code>\n` +
-          `<b>⏱ Last Updated:</b> <code>${escapeHtml(lastUpdated)}</code>\n` +
+          `<b>${pe("clock", "⏱")} Last Updated:</b> <code>${escapeHtml(lastUpdated)}</code>\n` +
           `<b>━━━━━━━━━━━━━━━━━━</b>`;
 
         if (depositAmount >= 10) {
           lockedIds[trader_id] = telegramId;
           await tgCall(token, "sendMessage", {
             chat_id: chatId,
-            text: `${fullInfoText}\n\n<b>✨ Status: Qualified for VIP Signals!</b>`,
+            text: `${fullInfoText}\n\n<b>${pe("sparkles", "✨")} Status: Qualified for VIP Signals!</b>`,
             parse_mode: "HTML",
           });
 
@@ -576,16 +604,16 @@ module.exports = async (req, res) => {
             if (inviteLink) {
               await tgCall(token, "sendMessage", {
                 chat_id: chatId,
-                text: "<b>🏆 Congratulations!</b>\n\n<b>You have been granted access to our RQA VIP Signals Channel (one-time link).</b>",
+                text: `<b>${pe("trophy", "🏆")} Congratulations!</b>\n\n<b>You have been granted access to our RQA VIP Signals Channel (one-time link).</b>`,
                 parse_mode: "HTML",
                 reply_markup: {
                   inline_keyboard: [
                     [
                       makeBtn({
-                        text: "🚀 JOIN VIP CHANNEL NOW",
+                        text: "JOIN VIP CHANNEL NOW",
                         url: inviteLink,
                         style: "success",
-                        emojiId: EMOJI_IDS.vip,
+                        emojiId: EMOJI_IDS.rocket,
                       }),
                     ],
                   ],
@@ -596,21 +624,21 @@ module.exports = async (req, res) => {
             console.error("Link Gen Error:", linkErr.message);
             await tgCall(token, "sendMessage", {
               chat_id: chatId,
-              text: "<b>⚠️ Account verified, but failed to generate invite link. Ensure bot is Admin with Invite Users permission.</b>",
+              text: `<b>${pe("warn", "⚠️")} Account verified, but failed to generate invite link. Ensure bot is Admin with Invite Users permission.</b>`,
               parse_mode: "HTML",
             });
           }
         } else {
           await tgCall(token, "sendMessage", {
             chat_id: chatId,
-            text: `${fullInfoText}\n\n<b>⚠️ Deposit Required: Minimum $10 deposit needed to unlock RQA VIP Channel.</b>`,
+            text: `${fullInfoText}\n\n<b>${pe("warn", "⚠️")} Deposit Required: Minimum $10 deposit needed to unlock RQA VIP Channel.</b>`,
             parse_mode: "HTML",
           });
         }
       } else {
         await tgCall(token, "sendMessage", {
           chat_id: chatId,
-          text: `<b>❌ Account Not Found</b>\n\n<b>Register here first:</b>\n<b>${escapeHtml(AFFILIATE_LINK)}</b>`,
+          text: `<b>${pe("cross", "❌")} Account Not Found</b>\n\n<b>Register here first:</b>\n<b>${escapeHtml(AFFILIATE_LINK)}</b>`,
           parse_mode: "HTML",
           link_preview_options: { is_disabled: true },
         });
@@ -621,7 +649,7 @@ module.exports = async (req, res) => {
       if (error.response && error.response.status === 404) {
         await tgCall(token, "sendMessage", {
           chat_id: update.message?.chat?.id,
-          text: `<b>❌ Account Not Found</b>\n\n<b>Register here first:</b>\n<b>${escapeHtml(AFFILIATE_LINK)}</b>`,
+          text: `<b>${pe("cross", "❌")} Account Not Found</b>\n\n<b>Register here first:</b>\n<b>${escapeHtml(AFFILIATE_LINK)}</b>`,
           parse_mode: "HTML",
           link_preview_options: { is_disabled: true },
         }).catch(() => {});
